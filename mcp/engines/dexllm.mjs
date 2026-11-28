@@ -12,7 +12,9 @@ export async function createDexllm({ log = () => {} } = {}) {
   let dk = null;
 
   const describe = (err) => {
-    const ptr = typeof err === "number" ? err : (err && typeof err.excPtr === "number") ? err.excPtr : null;
+    // -fwasm-exceptions 빌드(v0.30.0~)는 excPtr 대신 WebAssembly.Exception 객체를 던진다 — getExceptionMessage가 그 객체를 받는다
+    const ptr = typeof err === "number" ? err : (err && typeof err.excPtr === "number") ? err.excPtr
+      : (typeof WebAssembly.Exception === "function" && err instanceof WebAssembly.Exception) ? err : null;
     if (ptr != null && typeof M.getExceptionMessage === "function") {
       try { const r = M.getExceptionMessage(ptr); const s = [].concat(r).filter(Boolean).join(": "); if (s) return new Error(s); } catch (_) { /* freed */ }
     }
